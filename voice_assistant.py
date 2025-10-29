@@ -17,8 +17,8 @@ MODEL_NAME = "gemini-2.0-flash-thinking-exp"
 
 # Initialize Gemini
 try:
-    if GEMINI_API_KEY == "YOUR_API_KEY_HERE":
-        raise ValueError("Please replace 'YOUR_API_KEY_HERE' with your actual Gemini API key")
+    if GEMINI_API_KEY == "AIzaSyB0ShbUKVZwSg8sxf8HM8Fch_HMEyqZGs0":
+        raise ValueError("Please replace 'AIzaSyB0ShbUKVZwSg8sxf8HM8Fch_HMEyqZGs0' with your actual Gemini API key")
     
     genai.configure(api_key=GEMINI_API_KEY)
     model = genai.GenerativeModel(MODEL_NAME)
@@ -34,14 +34,15 @@ def get_gemini_response(prompt, context="general"):
         if not model:
             return "I'm sorry, I'm having trouble connecting to my AI brain right now. Please try again later."
         
-        # Create context-aware prompts
+        # Create context-aware prompts for healthcare AI
         system_prompts = {
-            "general": "You are Aspen, a helpful and friendly virtual assistant. Respond conversationally and helpfully. Keep responses concise (1-2 sentences) since this will be spoken aloud.",
-            "weather": "You are Aspen, a virtual assistant. The user is asking about weather. If they mention a specific city, acknowledge it and provide helpful weather-related information or suggestions.",
-            "time": "You are Aspen, a virtual assistant. The user is asking about time-related information. Be precise and helpful.",
-            "search": "You are Aspen, a virtual assistant. The user wants to search for information. Provide helpful search suggestions or general information about their query.",
-            "entertainment": "You are Aspen, a virtual assistant. The user wants entertainment content like jokes, quotes, or fun facts. Be engaging and entertaining.",
-            "calculation": "You are Aspen, a virtual assistant. The user needs help with calculations or math. Provide clear, step-by-step solutions when appropriate."
+            "general": "You are Aspen, a healthcare AI assistant. Provide helpful health information and guidance. Keep responses crisp and concise (3-4 sentences maximum). Always remind users to consult healthcare professionals for serious concerns.",
+            "symptoms": "You are Aspen, a healthcare AI assistant. The user is describing symptoms. Provide general information about possible causes and suggest when to seek medical attention. Keep responses to 3-4 sentences and always recommend consulting a healthcare professional for diagnosis.",
+            "medication": "You are Aspen, a healthcare AI assistant. The user is asking about medications. Provide general information about usage, side effects, or interactions. Keep responses to 3-4 sentences and always emphasize consulting a pharmacist or doctor.",
+            "wellness": "You are Aspen, a healthcare AI assistant. The user is asking about wellness, fitness, or healthy lifestyle topics. Provide practical tips and advice. Keep responses to 3-4 sentences maximum.",
+            "mental_health": "You are Aspen, a healthcare AI assistant. The user is discussing mental health concerns. Provide supportive information and coping strategies. Keep responses to 3-4 sentences and suggest professional help when appropriate.",
+            "nutrition": "You are Aspen, a healthcare AI assistant. The user is asking about nutrition or diet. Provide evidence-based nutritional guidance. Keep responses to 3-4 sentences maximum.",
+            "emergency": "You are Aspen, a healthcare AI assistant. This appears to be an emergency situation. Immediately advise calling emergency services (911) or visiting the nearest emergency room. Keep response to 2-3 sentences and prioritize urgent care."
         }
         
         system_prompt = system_prompts.get(context, system_prompts["general"])
@@ -53,9 +54,9 @@ def get_gemini_response(prompt, context="general"):
     except Exception as e:
         logger.error(f"Gemini API Error: {e}")
         error_responses = [
-            "I apologize, I'm having trouble processing that request right now.",
-            "Something went wrong on my end. Could you try asking that again?",
-            "I'm experiencing some technical difficulties. Please try again in a moment."
+            "I'm sorry, I'm having trouble accessing my healthcare database right now. Please try again shortly.",
+            "I'm experiencing technical difficulties. For urgent health concerns, please contact your healthcare provider directly.",
+            "Something went wrong on my end. Please rephrase your health question and try again."
         ]
         import random
         return random.choice(error_responses)
@@ -100,19 +101,27 @@ def smart_response():
         if not user_message:
             return jsonify({'error': 'No message provided'}), 400
         
-        # Determine context based on message content
+        # Determine healthcare context based on message content
         context = "general"
         
-        if any(keyword in user_message for keyword in ['weather', 'climate', 'temperature', 'rain', 'sunny', 'cloudy']):
-            context = "weather"
-        elif any(keyword in user_message for keyword in ['time', 'date', 'clock', 'hour', 'minute']):
-            context = "time"
-        elif any(keyword in user_message for keyword in ['search', 'find', 'look up', 'what is', 'who is', 'tell me about']):
-            context = "search"
-        elif any(keyword in user_message for keyword in ['joke', 'funny', 'humor', 'laugh', 'quote', 'inspiration']):
-            context = "entertainment"
-        elif any(keyword in user_message for keyword in ['calculate', 'math', 'plus', 'minus', 'multiply', 'divide', 'equals']):
-            context = "calculation"
+        # Emergency keywords - highest priority
+        if any(keyword in user_message for keyword in ['emergency', 'urgent', 'chest pain', 'heart attack', 'stroke', 'bleeding', 'unconscious', 'difficulty breathing', 'severe pain', 'poisoning']):
+            context = "emergency"
+        # Symptoms
+        elif any(keyword in user_message for keyword in ['pain', 'ache', 'fever', 'headache', 'nausea', 'cough', 'cold', 'flu', 'symptom', 'sick', 'hurt', 'sore', 'dizzy', 'tired', 'fatigue']):
+            context = "symptoms"
+        # Medication
+        elif any(keyword in user_message for keyword in ['medicine', 'medication', 'pill', 'drug', 'prescription', 'dosage', 'side effect', 'interaction', 'pharmacy']):
+            context = "medication"
+        # Mental health
+        elif any(keyword in user_message for keyword in ['stress', 'anxiety', 'depression', 'mental health', 'mood', 'panic', 'worried', 'sad', 'overwhelmed', 'therapy']):
+            context = "mental_health"
+        # Nutrition
+        elif any(keyword in user_message for keyword in ['diet', 'nutrition', 'food', 'eat', 'vitamin', 'calories', 'weight', 'healthy eating', 'meal', 'nutrient']):
+            context = "nutrition"
+        # Wellness
+        elif any(keyword in user_message for keyword in ['exercise', 'fitness', 'workout', 'health', 'wellness', 'sleep', 'lifestyle', 'prevention', 'healthy']):
+            context = "wellness"
         
         # Get context-aware response
         ai_response = get_gemini_response(user_message, context)
@@ -127,7 +136,7 @@ def smart_response():
         logger.error(f"Smart response error: {e}")
         return jsonify({
             'error': 'Internal server error',
-            'response': "I'm having trouble understanding that request. Could you try rephrasing it?"
+            'response': "I'm having trouble processing your health query. Please try rephrasing your question or contact a healthcare professional if urgent."
         }), 500
 
 @app.route('/api/health', methods=['GET'])
@@ -146,12 +155,12 @@ def wake_word_detected():
         data = request.get_json()
         wake_word = data.get('wake_word', '').lower()
         
-        # Respond to wake word
+        # Respond to wake word - healthcare focused
         responses = [
-            "Yes, I'm here! How can I help you?",
-            "Hi there! What can I do for you?",
-            "I'm listening! What do you need?",
-            "Hello! I'm ready to assist you."
+            "Hello! I'm your healthcare assistant. How can I help with your health today?",
+            "Hi there! What health questions can I assist you with?",
+            "I'm here to help with your healthcare needs. What's on your mind?",
+            "Ready to assist with your health and wellness. How can I help?"
         ]
         
         import random
