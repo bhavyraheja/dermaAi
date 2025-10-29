@@ -4,7 +4,7 @@ const content = document.querySelector('.content');
 // Gemini API Configuration
 // IMPORTANT: Replace 'YOUR_GEMINI_API_KEY' with your actual Gemini API key from Google AI Studio
 // Get your free API key at: https://makersuite.google.com/app/apikey
-const GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY'; // Replace with your actual Gemini API key
+const GEMINI_API_KEY = 'AIzaSyAtrbVhSVPtDSGudybYVmvEeRRKT_d9814'; // Replace with your actual Gemini API key
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-live-001:generateContent';
 
 function speak(sentence) {
